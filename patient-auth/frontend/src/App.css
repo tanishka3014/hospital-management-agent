@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{font-family:'DM Sans',sans-serif;color:#17343b;background:#f3f8f7;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-width:320px}.page{min-height:100vh;background:radial-gradient(circle at 12% 15%,#e2f2ee 0,transparent 35%),#f6faf9;padding:0 7.5%}.top{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2ece9}.brand{font:800 21px Manrope,sans-serif;letter-spacing:-.7px;color:#153d43}.logo{display:inline-grid;place-items:center;background:#087f78;color:white;width:31px;height:31px;border-radius:10px;margin-right:9px}.secure,.muted{color:#71878a;font-size:14px}.secure{font-size:12px}.hero{max-width:1120px;margin:75px auto 65px;display:grid;grid-template-columns:1fr 430px;gap:9%;align-items:center}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:#07877d}.left h1{font:800 clamp(40px,5vw,62px)/1.1 Manrope,sans-serif;letter-spacing:-2.7px;margin:18px 0}.left h1 em{font-style:normal;color:#07877d}.left>p{max-width:440px;line-height:1.8}.features{margin-top:35px;display:grid;gap:15px;color:#49666a;font-size:14px}.features div:first-letter{color:#07877d}.login,.dashboard{background:white;border:1px solid #e3eeeb;border-radius:22px;padding:36px;box-shadow:0 18px 55px #1b56500d}.login h2{font:700 27px Manrope;margin:12px 0 7px}.login>p{margin:0 0 27px}.login label{display:block;font-size:12px;font-weight:700;margin:18px 0 8px}.login input{width:100%;border:1px solid #dce8e5;border-radius:9px;padding:14px;font:14px 'DM Sans';outline:none}.login input:focus{border-color:#07877d;box-shadow:0 0 0 3px #07877d15}.primary{width:100%;margin-top:24px;border:0;border-radius:9px;background:#087f78;color:white;padding:15px;font-weight:700;font-size:14px;cursor:pointer}.primary span{float:right}.primary:disabled{opacity:.65}.demo{background:#f0f8f6;border-radius:9px;padding:13px;margin-top:18px;font-size:12px;line-height:1.8;color:#587174}.error{color:#b42318;font-size:12px;margin-top:10px}.page footer{text-align:center;color:#9aacab;font-size:11px;padding:20px}.dashboard{max-width:720px;margin:70px auto}.dashboard h1{font:800 34px Manrope;margin:12px 0}.profile{display:flex;align-items:center;gap:15px;margin:30px 0 22px}.avatar{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#dff2ed;color:#087f78;font-weight:800}.profile h2{margin:0 0 4px;font:700 18px Manrope}.details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.details div{background:#f5f9f8;padding:15px;border-radius:10px;min-width:0}.details small{display:block;color:#789092;margin-bottom:8px}.details strong{font-size:13px;overflow-wrap:anywhere}.notice{margin-top:22px;background:#fff8e8;color:#82652c;padding:14px;border-radius:9px;font-size:12px;line-height:1.6}.outline{border:1px solid #cbdcd8;background:white;border-radius:8px;padding:9px 15px;color:#31575a;cursor:pointer}@media(max-width:850px){.hero{grid-template-columns:1fr;gap:35px;margin:45px auto}.login{max-width:500px;width:100%}.left h1{font-size:48px}}@media(max-width:520px){.page{padding:0 5%}.login,.dashboard{padding:24px}.details{grid-template-columns:1fr}.secure{display:none}}
+
+/* Appointment dashboard */
+.patient-dashboard {
+  max-width: 850px;
+}
+
+.appointments-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 38px;
+  margin-bottom: 20px;
+}
+
+.appointments-heading h2 {
+  font: 700 23px Manrope, sans-serif;
+  margin: 7px 0 0;
+}
+
+.appointment-card {
+  border: 1px solid #e3eeeb;
+  border-radius: 13px;
+  padding: 20px;
+  margin: 15px 0;
+  background: #fff;
+}
+
+.appointment-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.appointment-top small,
+.appointment-info small {
+  display: block;
+  color: #789092;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+}
+
+.appointment-top strong {
+  font-size: 13px;
+}
+
+.appointment-card h3 {
+  font: 700 19px Manrope, sans-serif;
+  margin: 22px 0 5px;
+}
+
+.speciality {
+  color: #07877d;
+  font-size: 13px;
+  margin: 0 0 20px;
+}
+
+.appointment-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background: #f5f9f8;
+  padding: 15px;
+  border-radius: 9px;
+}
+
+.appointment-info strong {
+  font-size: 12px;
+}
+
+.status {
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e6f5ed;
+  color: #18794e;
+}
+
+.status.cancelled {
+  background: #fff0ee;
+  color: #b42318;
+}
+
+.status.pending {
+  background: #fff5df;
+  color: #946200;
+}
+
+.status.completed {
+  background: #eaf0fa;
+  color: #365b91;
+}
+
+.empty-appointments {
+  text-align: center;
+  padding: 35px 15px;
+  background: #f5f9f8;
+  border-radius: 12px;
+}
+
+.empty-appointments h3 {
+  font: 700 18px Manrope, sans-serif;
+  margin: 10px 0;
+}
+
+.empty-icon {
+  font-size: 30px;
+  color: #07877d;
+}
+
+@media(max-width:520px) {
+  .appointment-info {
+    grid-template-columns: 1fr;
+  }
+  .appointments-heading {
+    align-items: flex-start;
+  }
+}
+
+
+/* Registration and login switch */
+.auth-switch {
+  text-align: center;
+  margin-top: 18px;
+  color: #71878a;
+  font-size: 13px;
+}
+.auth-switch button {
+  border: 0;
+  background: none;
+  color: #087f78;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #888;
+  font-size: 12px;
+}
+.auth-divider span {
+  flex: 1;
+  height: 1px;
+  background: #ddd;
+}
+.google-login-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 16px;
+}
+.registration-note {
+  color: #71878a;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 14px 0 0;
+}
+.success-message {
+  color: #18794e;
+  background: #eaf7ef;
+  border-radius: 8px;
+  padding: 11px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
