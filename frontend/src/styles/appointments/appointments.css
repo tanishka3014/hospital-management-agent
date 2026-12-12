@@ -1,0 +1,606 @@
+.appt {
+  --ink: #18334b;
+  --brand: #176b87;
+  --brand-dark: #104d68;
+  --soft: #edf6f9;
+  --line: #dce8ed;
+  --muted: #718397;
+  --white: #ffffff;
+
+  width: 100%;
+  min-height: 100vh;
+  color: var(--ink);
+  background: #f5f8fb;
+  color-scheme: light;
+  font: 15px/1.6 "Segoe UI", Arial, sans-serif;
+  text-align: left;
+}
+
+.appt * {
+  box-sizing: border-box;
+}
+
+.appt nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 17px max(5%, 24px);
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.appt nav strong {
+  margin-right: auto;
+  color: var(--brand-dark);
+  font-size: 21px;
+}
+
+.appt main {
+  width: min(1120px, 100%);
+  margin: auto;
+  padding: 40px 24px 70px;
+}
+
+.appt h1 {
+  margin: 5px 0 8px;
+  color: var(--ink);
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.2;
+}
+
+.appt h2 {
+  margin: 28px 0 8px;
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.appt h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.appt p {
+  color: var(--muted);
+}
+
+.appt .page-heading {
+  margin-bottom: 26px;
+}
+
+.appt .page-heading > p:not(.eyebrow) {
+  margin-top: 6px;
+}
+
+.appt .eyebrow {
+  margin: 0;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.appt .section-description {
+  margin-top: 4px;
+}
+
+.appt .section-block {
+  margin-top: 30px;
+}
+
+.appt button,
+.appt select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+
+.appt button:hover:not(:disabled) {
+  border-color: #82b8ca;
+}
+
+.appt button:focus-visible,
+.appt select:focus-visible {
+  outline: 3px solid #91cce0;
+  outline-offset: 2px;
+}
+
+.appt button[aria-pressed="true"],
+.appt .primary {
+  color: white;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.appt button[aria-pressed="true"]:hover,
+.appt .primary:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+
+.appt button:disabled,
+.appt select:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.appt .confirm-button {
+  margin-top: 18px;
+  padding: 13px 22px;
+  font-weight: 700;
+}
+
+.appt .filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+  padding: 24px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.appt label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.appt select {
+  width: 100%;
+  min-height: 44px;
+}
+
+.appt .doctors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.appt .doctor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 21px;
+  text-align: left;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgba(24, 51, 75, .04);
+}
+
+.appt .doctor:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(24, 51, 75, .08);
+}
+
+.appt .doctor[aria-pressed="true"] {
+  background: #f0f9fc;
+  border: 2px solid var(--brand);
+  color: var(--ink);
+}
+
+.appt .doctor strong {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.appt .doctor span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.appt .doctor .doctor-label {
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.appt .doctor b {
+  margin-top: 7px;
+  color: var(--brand);
+  font-size: 20px;
+}
+
+.appt .doctor .select-doctor {
+  margin-top: 5px;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.appt .picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+.appt .calendar {
+  min-width: 0;
+}
+
+.appt .calendar-title {
+  margin-bottom: 16px;
+}
+
+.appt .calendar-title p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.appt .calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.appt .calendar-head button {
+  min-width: 40px;
+  padding: 5px;
+  font-size: 22px;
+}
+
+.appt .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.appt .days small {
+  padding: 7px 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.appt .days span {
+  min-height: 38px;
+}
+
+.appt .days button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 0;
+}
+
+.appt .days button.unavailable {
+  color: #aab5bf;
+  background: #f4f6f8;
+  border-color: transparent;
+  text-decoration: line-through;
+}
+
+.appt .days button.available {
+  color: var(--brand-dark);
+  background: #edf6f9;
+  border-color: #d3e8ef;
+}
+
+.appt .days button.selected {
+  color: white;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.appt .days button.today {
+  outline: 2px solid #91cce0;
+  outline-offset: 1px;
+}
+
+.appt .calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 17px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.appt .calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.appt .calendar-legend i {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 3px;
+}
+
+.appt .legend-available {
+  background: #d3e8ef;
+}
+
+.appt .legend-selected {
+  background: var(--brand);
+}
+
+.appt .legend-unavailable {
+  background: #e4e8eb;
+}
+
+.appt .slot-panel h3 {
+  margin-bottom: 14px;
+}
+
+.appt .slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.appt .slots button {
+  min-width: 95px;
+}
+
+.appt .slots button.selected {
+  color: white;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.appt .slots button:disabled {
+  color: #9ba7b1;
+  background: #f2f4f6;
+  text-decoration: line-through;
+}
+
+.appt .hint,
+.appt .slots .hint {
+  width: 100%;
+  font-size: 13px;
+}
+
+.appt .notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 11px 14px;
+  color: #765b17;
+  background: #fff7df;
+  border: 1px solid #f1e2b6;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.appt .summary {
+  margin: 18px 0;
+  padding: 18px 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.appt .summary div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.appt .summary div:last-child {
+  border-bottom: 0;
+}
+
+.appt dt {
+  color: var(--muted);
+}
+
+.appt dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.appt .error,
+.appt .success {
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+
+.appt .error {
+  color: #8c1d1d;
+  background: #fdeaea;
+}
+
+.appt .success {
+  color: #17592f;
+  background: #e4f5e9;
+}
+
+.appt .tabs,
+.appt .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 16px 0;
+}
+
+.appt .appointment-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 13px 0;
+  padding: 19px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.appt .appointment-info p {
+  margin: 5px 0;
+}
+
+.appt .appointment-info small {
+  color: var(--muted);
+}
+
+.appt .appointment-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.appt .appointment-title strong {
+  font-size: 17px;
+}
+
+.appt .status {
+  display: inline-block;
+  padding: 3px 10px;
+  color: var(--brand-dark);
+  background: var(--soft);
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.appt .status.Cancelled {
+  color: #8c1d1d;
+  background: #fdeaea;
+}
+
+.appt .status.Pending {
+  color: #765b17;
+  background: #fff5d6;
+}
+
+.appt .danger-button {
+  color: #9b2929;
+  background: #fff;
+  border-color: #e7baba;
+}
+
+.appt .danger-button:hover {
+  background: #fff0f0;
+}
+
+.appt .empty-state {
+  padding: 28px;
+  text-align: center;
+  background: var(--white);
+  border: 1px dashed var(--line);
+  border-radius: 13px;
+}
+
+.appt .empty-state h3 {
+  margin-bottom: 5px;
+}
+
+.appt .overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(10, 30, 45, .55);
+}
+
+.appt .dialog {
+  width: min(720px, 100%);
+  max-height: 90vh;
+  padding: 23px;
+  overflow: auto;
+  background: var(--white);
+  border-radius: 15px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .18);
+}
+
+.appt .dialog-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.appt .dialog-heading h2 {
+  margin: 0 0 15px;
+}
+
+.appt .dialog-heading button {
+  min-width: 40px;
+  padding: 4px;
+  font-size: 23px;
+}
+
+.appt .dialog-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.appt .cancel-confirmation {
+  padding: 10px 0;
+}
+
+@media (max-width: 700px) {
+  .appt nav {
+    padding: 14px;
+  }
+
+  .appt nav strong {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  .appt main {
+    padding: 25px 15px 45px;
+  }
+
+  .appt .filters,
+  .appt .picker {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .appt .doctors {
+    grid-template-columns: 1fr;
+  }
+
+  .appt .appointment-card {
+    align-items: flex-start;
+  }
+
+  .appt .summary {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .appt .summary div {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .appt dd {
+    text-align: left;
+  }
+
+  .appt .dialog {
+    padding: 16px;
+  }
+}
