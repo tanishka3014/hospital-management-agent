@@ -11,6 +11,7 @@ router = APIRouter(
 )
 
 
+# Get all doctors with optional filters
 @router.get("/")
 def get_doctors(
     speciality: str = None,
@@ -32,6 +33,31 @@ def get_doctors(
     return query.order_by(Doctor.full_name).all()
 
 
+# Get all unique specialities
+@router.get("/specialities")
+def get_specialities(db: Session = Depends(get_db)):
+    return [
+        row[0]
+        for row in db.query(Doctor.speciality)
+        .distinct()
+        .order_by(Doctor.speciality)
+        .all()
+    ]
+
+
+# Get all unique branches
+@router.get("/branches")
+def get_branches(db: Session = Depends(get_db)):
+    return [
+        row[0]
+        for row in db.query(Doctor.branch)
+        .distinct()
+        .order_by(Doctor.branch)
+        .all()
+    ]
+
+
+# Get one doctor by ID
 @router.get("/{doctor_id}")
 def get_doctor(doctor_id: str, db: Session = Depends(get_db)):
     doctor = db.query(Doctor).filter(
