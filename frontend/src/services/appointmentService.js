@@ -1,10 +1,7 @@
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/$/, '')
+const BASE = (import.meta.env.VITE_APPOINTMENT_API_URL || 'http://localhost:8001/api').replace(/\/$/, '')
 
 // Temporary identity until the Patient module connects Firebase authentication.
-export const demoPatient = {
-  id: 'DEMO-001',
-  name: 'Demo Patient',
-}
+
 
 async function call(path, method = 'GET', body) {
   let response
@@ -12,11 +9,12 @@ async function call(path, method = 'GET', body) {
   try {
     response = await fetch(`${BASE}${path}`, {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Demo-Patient-Id': demoPatient.id,
-        'X-Demo-Patient-Name': encodeURIComponent(demoPatient.name),
-      },
+     headers: {
+      'Content-Type': 'application/json',
+      ...(localStorage.getItem('patient_token')
+      ? { Authorization: `Bearer ${localStorage.getItem('patient_token')}` }
+      : {}),
+},
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {

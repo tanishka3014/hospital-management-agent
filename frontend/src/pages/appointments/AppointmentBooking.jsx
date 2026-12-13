@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { api, demoPatient } from '../../services/appointmentService'
+import { api } from '../../services/appointmentService'
 import DoctorSelector from '../../components/appointments/DoctorSelector'
 import DateTimePicker from '../../components/appointments/DateTimePicker'
 import BookingSummary from '../../components/appointments/BookingSummary'
 
-export default function AppointmentBooking({ onBooked }) {
+export default function AppointmentBooking({ onBooked, patient }) {
   const [branches, setBranches] = useState(null)
   const [specialities, setSpecialities] = useState([])
   const [doctors, setDoctors] = useState(null)
@@ -205,7 +205,7 @@ export default function AppointmentBooking({ onBooked }) {
             details={{
               ...doctor,
               ...slot,
-              patient_full_name: demoPatient.name,
+              patient_full_name: patient?.name || '',
             }}
           />
 
