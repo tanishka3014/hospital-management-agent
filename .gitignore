@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local patient data and credentials
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+
+# Integration backups
+integration-backup-phase1/
+integration-source/
