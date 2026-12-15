@@ -1,4 +1,4 @@
-﻿
+
 import os
 import sqlite3
 import hashlib
@@ -51,7 +51,7 @@ JWT_SECRET = os.getenv(
 JWT_ALGORITHM = "HS256"
 
 GOOGLE_CLIENT_ID = (
-    "538804956464-tpgajr2mhv05jjfb0hrntsvklt95b8lv.apps.googleusercontent.com"
+    "725974232257-45cabmiva19tfb0t51nfuuu83q3ht5gs.apps.googleusercontent.com"
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -1030,3 +1030,4 @@ def my_appointments(patient=Depends(get_current_patient)):
             )
         )
     }
+
