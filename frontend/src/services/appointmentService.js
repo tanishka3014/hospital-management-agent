@@ -1,4 +1,4 @@
-const BASE = (import.meta.env.VITE_APPOINTMENT_API_URL || 'http://localhost:8001/api').replace(/\/$/, '')
+const BASE = (import.meta.env.VITE_APPOINTMENT_API_URL || 'http://127.0.0.1:8002/api').replace(/\/$/, '')
 
 // Temporary identity until the Patient module connects Firebase authentication.
 

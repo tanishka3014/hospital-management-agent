@@ -4,7 +4,7 @@ import './PatientAuth.css'
 import { useEffect, useState } from 'react'
 import { GoogleLogin } from '@react-oauth/google'
 
-const API = 'http://127.0.0.1:8002'
+const API = 'http://127.0.0.1:8001'
 
 export default function PatientAuth({ onLogin, onLogout }) {
   const [identifier, setIdentifier] = useState('')

@@ -5,9 +5,29 @@ from psycopg.errors import UniqueViolation
 
 IST = timezone(timedelta(hours=5, minutes=30))
 WINDOW = int(os.getenv("BOOKING_WINDOW_DAYS", "60"))
-DOCTORS = "SELECT d.*, b.branch_name FROM doctors d JOIN branches b USING(branch_id)"
-APPTS = """SELECT a.*, d.doctor_full_name, d.speciality, d.qualification, d.consultation_fee_inr,
-    d.branch_id, b.branch_name FROM appointments a JOIN doctors d USING(doctor_id) JOIN branches b USING(branch_id)"""
+DOCTORS = """
+SELECT
+    d.*,
+    d.full_name AS doctor_full_name,
+    ROUND(d.consultation_fee)::integer AS consultation_fee_inr,
+    b.branch_name
+FROM doctors d
+JOIN branches b USING(branch_id)
+"""
+
+APPTS = """
+SELECT
+    a.*,
+    d.full_name AS doctor_full_name,
+    d.speciality,
+    d.qualification,
+    ROUND(d.consultation_fee)::integer AS consultation_fee_inr,
+    d.branch_id,
+    b.branch_name
+FROM appointments a
+JOIN doctors d USING(doctor_id)
+JOIN branches b USING(branch_id)
+"""
 
 def now():
     return datetime.now(IST).replace(tzinfo=None)

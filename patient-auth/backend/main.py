@@ -3,23 +3,45 @@ import os
 import sqlite3
 import hashlib
 import secrets
+import smtplib
+import logging
+
+from email.message import EmailMessage
 from datetime import datetime, timedelta, timezone, date, time
 from pathlib import Path
 
+from dotenv import load_dotenv
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 import jwt
 from openpyxl import load_workbook
 
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import (
+    FastAPI,
+    HTTPException,
+    Depends,
+    BackgroundTasks
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 
 
+# ---------------- CONFIGURATION ----------------
+
 BASE_DIR = Path(__file__).resolve().parent
+
+load_dotenv(BASE_DIR / ".env")
+
 DB_PATH = BASE_DIR / "patients.db"
-DATASET_PATH = BASE_DIR / "data" / "appointments.xlsx"
+PROJECT_ROOT = BASE_DIR.parent.parent
+
+DATASET_PATH = (
+    PROJECT_ROOT
+    / "database"
+    / "data"
+    / "synthetic_hospital_appointments_5000_updated_v5.xlsx"
+)
 PATIENT_DATASET_PATH = BASE_DIR / "data" / "patient_details.xlsx"
 
 JWT_SECRET = os.getenv(
@@ -32,11 +54,14 @@ GOOGLE_CLIENT_ID = (
     "538804956464-tpgajr2mhv05jjfb0hrntsvklt95b8lv.apps.googleusercontent.com"
 )
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 security = HTTPBearer(auto_error=False)
 
 app = FastAPI(
     title="CareConnect Patient API",
-    version="1.2.0"
+    version="1.3.0"
 )
 
 app.add_middleware(
@@ -70,6 +95,88 @@ class RegisterRequest(BaseModel):
     password: str
 
 
+# ---------------- EMAIL SERVICE ----------------
+
+def send_welcome_email(
+    name: str,
+    email: str,
+    patient_id: str
+):
+    """
+    Send welcome email after successful registration.
+    Email failure does not affect patient registration.
+    """
+
+    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+    smtp_port = int(os.getenv("SMTP_PORT", "465"))
+    smtp_username = os.getenv("SMTP_USERNAME", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
+    email_from = (os.getenv("EMAIL_FROM") or smtp_username).strip()
+
+    if not all([
+        smtp_host,
+        smtp_username,
+        smtp_password,
+        email_from
+    ]):
+        logger.warning(
+            "Welcome email not sent: SMTP settings are incomplete."
+        )
+        return
+
+    message = EmailMessage()
+
+    message["Subject"] = "Welcome to CareConnect!"
+    message["From"] = email_from
+    message["To"] = email
+
+    message.set_content(
+        f"""
+Hello {name},
+
+Welcome to CareConnect!
+
+Your patient account has been successfully created.
+
+Your Patient ID: {patient_id}
+
+You can now log in to your CareConnect account.
+
+Thank you for choosing CareConnect.
+
+Regards,
+CareConnect Hospital Team
+"""
+    )
+
+    try:
+        # Gmail SSL submission: use SMTP_PORT=465 in the .env file.
+        with smtplib.SMTP_SSL(
+            smtp_host,
+            smtp_port,
+            timeout=30
+        ) as server:
+
+            server.login(
+                smtp_username,
+                smtp_password
+            )
+
+            server.send_message(message)
+
+        logger.info(
+            "Welcome email sent successfully to %s",
+            email
+        )
+
+    except Exception:
+        # Email failure must not undo a successful patient registration.
+        logger.exception(
+            "Welcome email could not be sent to %s",
+            email
+        )
+
+
 # ---------------- DATABASE ----------------
 
 def db():
@@ -90,7 +197,6 @@ def init_db():
             )
         """)
 
-        # Keep the existing local demo account.
         exists = con.execute(
             "SELECT 1 FROM patients WHERE email=?",
             ("demo@hospital.com",)
@@ -173,7 +279,7 @@ def find_patient_in_master_dataset(
     dob_text: str
 ):
     """
-    Verify an existing patient using email, phone and date of birth.
+    Verify an existing patient using email, phone and DOB.
     The Excel master dataset is read-only.
     """
 
@@ -395,7 +501,7 @@ def load_appointments_for_phone(phone: str):
             status_code=503,
             detail=(
                 "Appointment dataset not found. "
-                "Expected backend/data/appointments.xlsx"
+                "Expected database/data/synthetic_hospital_appointments_5000_updated_v5.xlsx"
             )
         )
 
@@ -499,7 +605,10 @@ def load_appointments_for_phone(phone: str):
 # ---------------- PATIENT REGISTRATION ----------------
 
 @app.post("/api/register")
-def register(payload: RegisterRequest):
+def register(
+    payload: RegisterRequest,
+    background_tasks: BackgroundTasks
+):
 
     name = payload.name.strip()
     email = payload.email.strip().lower()
@@ -530,7 +639,6 @@ def register(payload: RegisterRequest):
             detail="Password must contain at least 8 characters."
         )
 
-    # Validate date of birth for every registration.
     try:
         datetime.strptime(
             payload.date_of_birth,
@@ -543,7 +651,6 @@ def register(payload: RegisterRequest):
             detail="Date of birth must be in YYYY-MM-DD format."
         )
 
-    # Check whether this is an existing Excel patient.
     master_patient = find_patient_in_master_dataset(
         email,
         phone,
@@ -568,7 +675,6 @@ def register(payload: RegisterRequest):
 
         if master_patient:
 
-            # Existing patient: preserve original Patient ID.
             patient_id = master_patient["patient_id"]
             final_name = master_patient["name"]
             final_email = master_patient["email"]
@@ -590,9 +696,7 @@ def register(payload: RegisterRequest):
 
         else:
 
-            # New patient: create a fresh Patient ID.
             patient_id = generate_patient_id(con)
-
             final_name = name
             final_email = email
             final_phone = phone
@@ -621,6 +725,15 @@ def register(payload: RegisterRequest):
                     "Please log in or contact support."
                 )
             )
+
+    # Database transaction has committed successfully.
+    # Send email in the background.
+    background_tasks.add_task(
+        send_welcome_email,
+        final_name,
+        final_email,
+        patient_id
+    )
 
     return {
         "message": "Registration successful. You can now log in.",

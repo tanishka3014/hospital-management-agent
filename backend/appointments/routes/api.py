@@ -1,36 +1,74 @@
 
 import os
 import sqlite3
+import logging
+
 from pathlib import Path
 from datetime import date
+
 import jwt
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    BackgroundTasks
+)
+
+from fastapi.security import (
+    HTTPBearer,
+    HTTPAuthorizationCredentials
+)
 
 from ..models.db import connect
-from ..schemas.appointment import Appointment, BookingRequest, Doctor, Slot
+
+from ..schemas.appointment import (
+    Appointment,
+    BookingRequest,
+    Doctor,
+    Slot
+)
+
 from ..services import booking as svc
 
+from ..services.email_service import (
+    send_appointment_confirmation
+)
 
-router = APIRouter(prefix="/api", tags=["appointments"])
 
+logger = logging.getLogger(__name__)
+
+router = APIRouter(
+    prefix="/api",
+    tags=["appointments"]
+)
+
+bearer_scheme = HTTPBearer()
+
+
+# -----------------------------------------
+# DATABASE CONNECTION
+# -----------------------------------------
 
 def db():
     with connect() as con:
         yield con
 
 
-# Commit database changes before sending the response
+# The function-scoped dependency exits and commits
+# before FastAPI sends the response and runs background tasks.
 DB = Depends(db, scope="function")
 
 
-# Verify the logged-in patient using the JWT token
-def current_patient(authorization: str | None = Header(None)):
+# -----------------------------------------
+# PATIENT AUTHENTICATION
+# -----------------------------------------
 
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(401, "Patient login required")
+def current_patient(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)
+):
 
-    token = authorization.split(" ", 1)[1]
+    token = credentials.credentials
 
     jwt_secret = os.getenv(
         "JWT_SECRET",
@@ -38,6 +76,7 @@ def current_patient(authorization: str | None = Header(None)):
     )
 
     try:
+
         payload = jwt.decode(
             token,
             jwt_secret,
@@ -45,17 +84,28 @@ def current_patient(authorization: str | None = Header(None)):
         )
 
     except jwt.ExpiredSignatureError:
-        raise HTTPException(401, "Session expired. Please login again.")
+
+        raise HTTPException(
+            status_code=401,
+            detail="Session expired. Please login again."
+        )
 
     except jwt.InvalidTokenError:
-        raise HTTPException(401, "Invalid patient login token")
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid patient login token"
+        )
 
     patient_id = payload.get("sub")
 
     if not patient_id:
-        raise HTTPException(401, "Invalid patient identity")
 
-    # Locate the Patient module's SQLite database
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid patient identity"
+        )
+
     patient_db = (
         Path(__file__).resolve().parents[3]
         / "patient-auth"
@@ -64,12 +114,14 @@ def current_patient(authorization: str | None = Header(None)):
     )
 
     try:
+
         with sqlite3.connect(patient_db) as con:
+
             con.row_factory = sqlite3.Row
 
             patient = con.execute(
                 """
-                SELECT patient_id, name
+                SELECT patient_id, name, email
                 FROM patients
                 WHERE patient_id = ?
                 """,
@@ -77,28 +129,53 @@ def current_patient(authorization: str | None = Header(None)):
             ).fetchone()
 
     except sqlite3.Error:
-        raise HTTPException(503, "Patient database unavailable")
+
+        logger.exception("Patient database lookup failed")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Patient database unavailable"
+        )
 
     if not patient:
-        raise HTTPException(401, "Patient account not found")
+
+        raise HTTPException(
+            status_code=401,
+            detail="Patient account not found"
+        )
 
     return {
         "id": patient["patient_id"],
-        "name": patient["name"]
+        "name": patient["name"],
+        "email": patient["email"]
     }
 
 
-# Get all hospital branches
+# -----------------------------------------
+# BRANCHES
+# -----------------------------------------
+
 @router.get("/branches")
 def branches(con=DB):
+
     return con.execute(
-        "SELECT * FROM branches ORDER BY branch_id"
+        """
+        SELECT *
+        FROM branches
+        ORDER BY branch_id
+        """
     ).fetchall()
 
 
-# Get available specialities
+# -----------------------------------------
+# SPECIALITIES
+# -----------------------------------------
+
 @router.get("/specialities")
-def specialities(branch_id: str | None = None, con=DB):
+def specialities(
+    branch_id: str | None = None,
+    con=DB
+):
 
     rows = con.execute(
         """
@@ -113,8 +190,14 @@ def specialities(branch_id: str | None = None, con=DB):
     return [r["speciality"] for r in rows]
 
 
-# Get doctors with optional branch and speciality filters
-@router.get("/doctors", response_model=list[Doctor])
+# -----------------------------------------
+# DOCTORS
+# -----------------------------------------
+
+@router.get(
+    "/doctors",
+    response_model=list[Doctor]
+)
 def doctors(
     branch_id: str | None = None,
     speciality: str | None = None,
@@ -122,37 +205,71 @@ def doctors(
 ):
 
     if branch_id and not con.execute(
-        "SELECT 1 FROM branches WHERE branch_id=%s",
+        """
+        SELECT 1
+        FROM branches
+        WHERE branch_id=%s
+        """,
         [branch_id]
     ).fetchone():
-        raise HTTPException(404, "Branch not found")
+
+        raise HTTPException(
+            status_code=404,
+            detail="Branch not found"
+        )
 
     return con.execute(
         svc.DOCTORS + """
         WHERE d.profile_status='Active'
         AND (%s::text IS NULL OR d.branch_id=%s)
         AND (%s::text IS NULL OR d.speciality=%s)
-        ORDER BY d.doctor_full_name
+        ORDER BY d.full_name
         """,
-        [branch_id, branch_id, speciality, speciality]
+        [
+            branch_id,
+            branch_id,
+            speciality,
+            speciality
+        ]
     ).fetchall()
 
 
-# Get a particular doctor
-@router.get("/doctors/{doctor_id}", response_model=Doctor)
-def doctor(doctor_id: str, con=DB):
+# -----------------------------------------
+# PARTICULAR DOCTOR
+# -----------------------------------------
+
+@router.get(
+    "/doctors/{doctor_id}",
+    response_model=Doctor
+)
+def doctor(
+    doctor_id: str,
+    con=DB
+):
+
     return svc.doctor(con, doctor_id)
 
 
-# Get doctor's weekly schedule
+# -----------------------------------------
+# DOCTOR WEEKLY SCHEDULE
+# -----------------------------------------
+
 @router.get("/doctors/{doctor_id}/schedule")
-def schedule(doctor_id: str, con=DB):
+def schedule(
+    doctor_id: str,
+    con=DB
+):
 
     svc.doctor(con, doctor_id)
 
     return con.execute(
         """
-        SELECT weekday, start_time, end_time, slot_minutes, is_sample
+        SELECT
+            weekday,
+            start_time,
+            end_time,
+            slot_minutes,
+            is_sample
         FROM doctor_schedules
         WHERE doctor_id=%s
         ORDER BY weekday, start_time
@@ -161,22 +278,48 @@ def schedule(doctor_id: str, con=DB):
     ).fetchall()
 
 
-# Get available appointment dates
+# -----------------------------------------
+# AVAILABLE DATES
+# -----------------------------------------
+
 @router.get("/doctors/{doctor_id}/available-dates")
-def dates(doctor_id: str, con=DB):
+def dates(
+    doctor_id: str,
+    con=DB
+):
 
     svc.doctor(con, doctor_id)
 
-    return svc.available_dates(con, doctor_id)
+    return svc.available_dates(
+        con,
+        doctor_id
+    )
 
 
-# Get available time slots
+# -----------------------------------------
+# AVAILABLE TIME SLOTS
+# -----------------------------------------
+
 @router.get("/doctors/{doctor_id}/slots")
-def slots(doctor_id: str, day: date, con=DB):
-    return svc.slots(con, doctor_id, day)
+def slots(
+    doctor_id: str,
+    day: date,
+    con=DB
+):
+
+    svc.doctor(con, doctor_id)
+
+    return svc.slots(
+        con,
+        doctor_id,
+        day
+    )
 
 
-# Book an appointment - requires patient login
+# -----------------------------------------
+# CREATE APPOINTMENT
+# -----------------------------------------
+
 @router.post(
     "/appointments",
     response_model=Appointment,
@@ -184,15 +327,48 @@ def slots(doctor_id: str, day: date, con=DB):
 )
 def create(
     req: BookingRequest,
+    background_tasks: BackgroundTasks,
     patient=Depends(current_patient),
     con=DB
 ):
-    return svc.book(con, req, patient)
+
+    # Step 1: Check availability and save appointment.
+    # If unavailable, svc.book raises HTTPException.
+    # No email task is scheduled in that case.
+
+    appointment = svc.book(
+        con,
+        req,
+        patient
+    )
+
+    # Step 2: Schedule email delivery.
+    # FastAPI runs this after the response and
+    # function-scoped database dependency cleanup.
+
+    background_tasks.add_task(
+        send_appointment_confirmation,
+        appointment,
+        patient
+    )
+
+    # Step 3: Return booking confirmation.
+
+    return appointment
 
 
-# Get appointments belonging to logged-in patient
-@router.get("/appointments", response_model=list[Appointment])
-def mine(patient=Depends(current_patient), con=DB):
+# -----------------------------------------
+# PATIENT'S APPOINTMENTS
+# -----------------------------------------
+
+@router.get(
+    "/appointments",
+    response_model=list[Appointment]
+)
+def mine(
+    patient=Depends(current_patient),
+    con=DB
+):
 
     rows = con.execute(
         svc.APPTS + """
@@ -202,20 +378,37 @@ def mine(patient=Depends(current_patient), con=DB):
         [patient["id"]]
     )
 
-    return [svc.view(r) for r in rows]
+    return [
+        svc.view(r)
+        for r in rows
+    ]
 
 
-# Get a particular appointment
-@router.get("/appointments/{appointment_id}", response_model=Appointment)
+# -----------------------------------------
+# PARTICULAR APPOINTMENT
+# -----------------------------------------
+
+@router.get(
+    "/appointments/{appointment_id}",
+    response_model=Appointment
+)
 def one(
     appointment_id: str,
     patient=Depends(current_patient),
     con=DB
 ):
-    return svc.get(con, appointment_id, patient["id"])
+
+    return svc.get(
+        con,
+        appointment_id,
+        patient["id"]
+    )
 
 
-# Cancel an appointment
+# -----------------------------------------
+# CANCEL APPOINTMENT
+# -----------------------------------------
+
 @router.patch(
     "/appointments/{appointment_id}/cancel",
     response_model=Appointment
@@ -225,10 +418,18 @@ def cancel(
     patient=Depends(current_patient),
     con=DB
 ):
-    return svc.change(con, appointment_id, patient["id"])
+
+    return svc.change(
+        con,
+        appointment_id,
+        patient["id"]
+    )
 
 
-# Reschedule an appointment
+# -----------------------------------------
+# RESCHEDULE APPOINTMENT
+# -----------------------------------------
+
 @router.patch(
     "/appointments/{appointment_id}/reschedule",
     response_model=Appointment
@@ -239,6 +440,7 @@ def reschedule(
     patient=Depends(current_patient),
     con=DB
 ):
+
     return svc.change(
         con,
         appointment_id,
